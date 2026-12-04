@@ -72,3 +72,7 @@ jobs:
       - name: Run cypress E2E tests
         run: |
           npm run cypress
+
+      - name: Run tests against the playground
+        run: |
+          npm run test:playground

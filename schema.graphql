@@ -172,6 +172,12 @@ type Query {
   """Search across all content types and users."""
   search(query: String!): [SearchResult!]!
 
+  """
+  Resolves after the delay (in milliseconds) and returns how many times the
+  field was resolved. The key is ignored: it makes the request unique.
+  """
+  slowQuery(delay: Int!, key: String): Int!
+
   """Test the client options."""
   testClientOptions(path: String!): TestClientOptions
 

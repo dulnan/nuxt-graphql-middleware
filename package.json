@@ -91,6 +91,7 @@
     "test": "vitest --no-file-parallelism",
     "test:debug": "vitest --inspect --no-file-parallelism",
     "test:ci": "vitest run --no-file-parallelism",
+    "test:playground": "PLAYGROUND_URL=http://localhost:3000 vitest run test/playground",
     "test:coverage": "vitest run --coverage --no-file-parallelism",
     "prettier": "prettier --check .",
     "prettier:fix": "prettier --write .",

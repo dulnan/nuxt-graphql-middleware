@@ -96,6 +96,11 @@ let files: UploadedFile[] = []
 let formSubmissions: FormSubmission[] = []
 let newsQueryCount = 0
 
+// The number of requests whose connection was closed before the response was
+// sent, and the number of times the slowQuery field was resolved.
+let abortedRequestCount = 0
+let slowQueryCount = 0
+
 // Dummy content data
 const articles: Article[] = [
   {
@@ -531,6 +536,12 @@ const typeDefs = `#graphql
     testClientOptions(path: String!): TestClientOptions
 
     """
+    Resolves after the delay (in milliseconds) and returns how many times the
+    field was resolved. The key is ignored: it makes the request unique.
+    """
+    slowQuery(delay: Int!, key: String): Int!
+
+    """
     Returns the same value.
     """
     returnSameValue(value: Int!, vary: String): Int!
@@ -707,6 +718,12 @@ const resolvers = {
         setTimeout(() => {
           resolve(args.value)
         }, 500)
+      })
+    },
+    slowQuery: (_parent: any, args: any) => {
+      const count = ++slowQueryCount
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(count), Math.min(args.delay, 10_000))
       })
     },
     returnRandomNumber: () => {
@@ -917,9 +934,12 @@ const server = new ApolloServer({
             // Augment response with an extension, as long as the operation
             // actually executed. (The `kind` check allows you to handle
             // incremental delivery responses specially.)
+            // Not for the slow queries: Nitro v2 doesn't cache responses that
+            // set a cookie, and they are used to test cached routes.
             if (
               response.body.kind === 'single' &&
-              'data' in response.body.singleResult
+              'data' in response.body.singleResult &&
+              !requestContext.operationName?.startsWith('slowQuery')
             ) {
               response.http.headers.set('set-cookie', 'foobar=my-cookie-value')
             }
@@ -939,13 +959,23 @@ app.get('/news-query-count', cors(), (_req, res) => {
   res.json({ count })
 })
 
+// Used by the tests to see if a request to the GraphQL server was aborted.
+app.get('/aborted-request-count', cors(), (_req, res) => {
+  res.json({ count: abortedRequestCount })
+})
+
 app.use(
   '/',
   cors(),
   bodyParser.json(),
   graphqlUploadExpress(),
   expressMiddleware(server, {
-    context: async ({ req }) => {
+    context: async ({ req, res }) => {
+      res.once('close', () => {
+        if (!res.writableEnded) {
+          abortedRequestCount++
+        }
+      })
       const headerClient = req.headers['x-nuxt-header-client']
       const headerServer = req.headers['x-nuxt-header-server']
       const token = req.headers.authentication || ''

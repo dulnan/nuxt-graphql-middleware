@@ -57,6 +57,17 @@ export default defineNuxtConfig({
   graphqlMiddleware,
   ssr: true,
 
+  // Used by test/playground/abort.test.ts: the response of a cached route is
+  // also sent to other clients, so its query must not be aborted.
+  routeRules: {
+    '/api/graphql_middleware/query/slowQueryCached': {
+      cache: { maxAge: 60 },
+    },
+    '/api/graphql_middleware/query/slowQuerySwr': {
+      cache: { maxAge: 1, swr: true, staleMaxAge: 60 },
+    },
+  },
+
   // The root package.json declares nitro, which Nuxt would pick up, so the
   // version is set here: NITRO_MAJOR=3 builds with Nitro v3.
   _nitroMajor: process.env.NITRO_MAJOR === '3' ? 3 : 2,
