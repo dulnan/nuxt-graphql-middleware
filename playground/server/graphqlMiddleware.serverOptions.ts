@@ -1,4 +1,4 @@
-import { getHeader } from 'h3'
+import { getHeader, setResponseHeader } from 'h3'
 import { defineGraphqlServerOptions } from './../../src/server-options'
 import { createError } from '#imports'
 
@@ -14,6 +14,10 @@ async function dummyPromise(): Promise<null> {
 // Passing our custom properties on the GraphQL response as a generic.
 export default defineGraphqlServerOptions<{ __cacheability?: Cacheability }>({
   graphqlEndpoint(event, operation, operationName) {
+    // The endpoint can be a route of the app itself.
+    if (operationName === 'localEndpoint') {
+      return '/api/local-graphql'
+    }
     if (operationName === 'simulateEndpointDown') {
       return 'http://invalid/graphql'
     }
@@ -46,12 +50,12 @@ export default defineGraphqlServerOptions<{ __cacheability?: Cacheability }>({
 
   async onServerResponse(event, graphqlResponse) {
     // Set a static header.
-    event.node.res.setHeader('x-nuxt-custom-header', 'A custom header value')
+    setResponseHeader(event, 'x-nuxt-custom-header', 'A custom header value')
 
     // Pass the set-cookie header from the GraphQL server to the client.
     const setCookie = graphqlResponse.headers.get('set-cookie')
     if (setCookie) {
-      event.node.res.setHeader('set-cookie', setCookie)
+      setResponseHeader(event, 'set-cookie', setCookie)
     }
 
     if (!graphqlResponse._data) {

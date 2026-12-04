@@ -1,0 +1,12 @@
+query slowQuery($delay: Int!, $key: String) {
+  slowQuery(delay: $delay, key: $key)
+}
+
+# The same query on routes with the cache and swr route rules.
+query slowQueryCached($delay: Int!, $key: String) {
+  slowQuery(delay: $delay, key: $key)
+}
+
+query slowQuerySwr($delay: Int!, $key: String) {
+  slowQuery(delay: $delay, key: $key)
+}

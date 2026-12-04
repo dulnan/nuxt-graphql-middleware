@@ -13,6 +13,8 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x]
+        # The playground is built and tested end to end with both versions.
+        nitro: [2, 3]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
@@ -64,7 +66,13 @@ jobs:
         run: |
           npm run dev:build
           npm run dev:start &
+        env:
+          NITRO_MAJOR: ${{ matrix.nitro }}
 
       - name: Run cypress E2E tests
         run: |
           npm run cypress
+
+      - name: Run tests against the playground
+        run: |
+          npm run test:playground

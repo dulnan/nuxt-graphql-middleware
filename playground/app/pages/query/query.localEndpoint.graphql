@@ -1,0 +1,4 @@
+# Sent to a route of the app itself, see graphqlMiddleware.serverOptions.ts.
+query localEndpoint {
+  foobar
+}

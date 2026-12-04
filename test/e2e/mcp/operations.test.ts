@@ -30,7 +30,7 @@ describe('MCP Operations Tools', async () => {
         .map((op) => `${op.type}:${op.name}`)
         .sort()
 
-      expect(structured.count).toMatchInlineSnapshot(`36`)
+      expect(structured.count).toMatchInlineSnapshot(`40`)
       expect(operationNames).toMatchInlineSnapshot(`
         [
           "mutation:addUser",
@@ -54,6 +54,7 @@ describe('MCP Operations Tools', async () => {
           "query:getSubmissions",
           "query:highDepthOne",
           "query:hmr",
+          "query:localEndpoint",
           "query:moduleQueryFromDisk",
           "query:pages",
           "query:queryFromHook",
@@ -63,6 +64,9 @@ describe('MCP Operations Tools', async () => {
           "query:returnSameValue",
           "query:search",
           "query:simulateEndpointDown",
+          "query:slowQuery",
+          "query:slowQueryCached",
+          "query:slowQuerySwr",
           "query:testClientOptions",
           "query:testEscape",
           "query:userById",

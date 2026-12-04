@@ -41,7 +41,13 @@ npm run dev:build              # Build playground first
 npm run dev:start              # Start built playground
 npm run cypress                # Run Cypress tests
 npm run cypress:open           # Open Cypress UI
+npm run test:playground        # Vitest tests against the built playground
 ```
+
+The playgrounds build with Nitro v2 by default. Set `NITRO_MAJOR=3` to build
+with Nitro v3 (e.g. `NITRO_MAJOR=3 npm run dev:build`). This regenerates the
+playground types for Nitro v3, so run `npm run dev:prepare` again before
+`npm run typecheck`.
 
 ### Linting & Formatting
 
