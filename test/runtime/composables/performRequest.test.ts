@@ -172,4 +172,59 @@ describe('performRequest', () => {
     // The context of the fetch options is not changed.
     expect(context).toEqual({ foo: 'bar' })
   })
+
+  test('passes the signal of a web request to queries during SSR', async () => {
+    const controller = new AbortController()
+    const req = new Request('http://localhost/', { signal: controller.signal })
+    state.server = true
+    state.app.ssrContext = { event: { req, context: {} } }
+    await query()
+    await query(undefined, {}, false, 'mutation')
+
+    expect(fetchMock.mock.calls[0]![1].signal).toBe(req.signal)
+    // The request of the server route gets the signal, so no context is needed.
+    expect(fetchMock.mock.calls[0]![1].context).toBeUndefined()
+    // Mutations are left to finish.
+    expect(fetchMock.mock.calls[1]![1].signal).toBeUndefined()
+  })
+
+  test('combines the signal of a web request with the one of the fetch options', async () => {
+    const page = new AbortController()
+    const caller = new AbortController()
+    const req = new Request('http://localhost/', { signal: page.signal })
+    state.server = true
+    state.app.ssrContext = { event: { req, context: {} } }
+    await query(undefined, { signal: caller.signal })
+    await query(undefined, { signal: caller.signal })
+
+    caller.abort()
+    expect(fetchMock.mock.calls[0]![1].signal.aborted).toBe(true)
+
+    const second = new AbortController()
+    await query(undefined, { signal: second.signal })
+    expect(fetchMock.mock.calls[2]![1].signal.aborted).toBe(false)
+    page.abort()
+    expect(fetchMock.mock.calls[2]![1].signal.aborted).toBe(true)
+  })
+
+  test('ignores the request of h3 v1 events', async () => {
+    state.server = true
+    state.app.ssrContext = {
+      event: { req: { signal: new AbortController().signal }, context: {} },
+    }
+    await query()
+    expect(fetchMock.mock.calls[0]![1].signal).toBeUndefined()
+  })
+
+  test('does not pass the signal of a web request for cached pages', async () => {
+    state.server = true
+    state.app.ssrContext = {
+      event: {
+        req: new Request('http://localhost/'),
+        context: { cache: {} },
+      },
+    }
+    await query()
+    expect(fetchMock.mock.calls[0]![1].signal).toBeUndefined()
+  })
 })

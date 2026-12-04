@@ -15,7 +15,10 @@ import type { RequestCacheOptions } from './../types'
 import { encodeVariables, sortQueryParams } from '../helpers/queryEncoding'
 import { encodeContext, getOrCreateClientCache } from '../helpers/composables'
 import { OPERATION_HASH_PREFIX, SSR_ABORT_SIGNAL_KEY } from '../settings'
-import { getConnectionAbortSignal } from '../helpers/abort'
+import {
+  getConnectionAbortSignal,
+  getRequestAbortSignal,
+} from '../helpers/abort'
 
 export function performRequest<T>(
   /**
@@ -145,10 +148,19 @@ export function performRequest<T>(
     }
   }
 
-  const ssrAbortSignal =
-    importMetaServer && isQuery
-      ? getConnectionAbortSignal(app.ssrContext?.event)
-      : undefined
+  // During SSR, queries are aborted if the client closes the connection of the
+  // page. With a web request (Nitro v3), its signal is passed on as the signal
+  // of the request to the server route. Else (Nitro v2), a signal for the
+  // connection is passed in the fetch context.
+  const ssrEvent =
+    importMetaServer && isQuery ? app.ssrContext?.event : undefined
+  const ssrRequestSignal = getRequestAbortSignal(ssrEvent)
+  const ssrAbortSignal = ssrRequestSignal
+    ? undefined
+    : getConnectionAbortSignal(ssrEvent)
+
+  const callerSignal =
+    fetchOptions.signal ?? (signal && !cacheKey ? signal : undefined)
 
   const promise = $fetch<GraphqlResponse<T>>(
     getEndpoint(operation, operationName),
@@ -171,6 +183,15 @@ export function performRequest<T>(
       // Cached requests can be shared by several callers, so they are not
       // aborted if one of them doesn't need the result anymore.
       signal && !cacheKey && !fetchOptions.signal ? { signal } : {},
+      // The request is also aborted by a signal from the caller or the fetch
+      // options.
+      ssrRequestSignal
+        ? {
+            signal: callerSignal
+              ? AbortSignal.any([callerSignal, ssrRequestSignal])
+              : ssrRequestSignal,
+          }
+        : {},
       // During SSR, pass a signal for the connection of the page to the server
       // route, so that it can abort the query if the client closes the
       // connection. The context is not part of the types of ofetch, but
