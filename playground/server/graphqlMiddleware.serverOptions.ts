@@ -14,6 +14,10 @@ async function dummyPromise(): Promise<null> {
 // Passing our custom properties on the GraphQL response as a generic.
 export default defineGraphqlServerOptions<{ __cacheability?: Cacheability }>({
   graphqlEndpoint(event, operation, operationName) {
+    // The endpoint can be a route of the app itself.
+    if (operationName === 'localEndpoint') {
+      return '/api/local-graphql'
+    }
     if (operationName === 'simulateEndpointDown') {
       return 'http://invalid/graphql'
     }

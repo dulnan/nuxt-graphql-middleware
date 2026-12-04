@@ -42,7 +42,11 @@ export type HandlerApi<E> = ReturnType<typeof createHelpers<E>> & {
   getRequestHeader: (event: E, name: string) => string | undefined
   getClientAbortSignal: (event: E) => AbortSignal | undefined
   useRuntimeConfig: () => Record<string, any>
-  fetchRaw: (url: string, options: FetchOptions) => Promise<FetchResponse<any>>
+  fetchRaw: (
+    event: E,
+    url: string,
+    options: FetchOptions,
+  ) => Promise<FetchResponse<any>>
 }
 
 function parseJsonObject(
@@ -236,7 +240,7 @@ export function createHandlers<E>(api: HandlerApi<E>) {
     )
 
     return api
-      .fetchRaw(endpoint, {
+      .fetchRaw(event, endpoint, {
         method: 'POST',
         body: formData ?? {
           query: body.query,

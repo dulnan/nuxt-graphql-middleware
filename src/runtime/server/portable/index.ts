@@ -4,10 +4,11 @@ import {
   getRequestHeader,
   getRouterParam,
   isNuxtError,
+  serverFetch,
   useRuntimeConfig,
   type RequestEvent,
 } from 'nuxt/server'
-import { $fetch } from 'ofetch'
+import { $fetch, createFetch } from 'ofetch'
 import { createHelpers } from '../helpers/shared'
 import { createHandlers } from '../handlers'
 
@@ -73,6 +74,33 @@ async function readLimitedBody(
   return size ? new Uint8Array(await new Blob(chunks).arrayBuffer()) : undefined
 }
 
+/**
+ * Send the request to the GraphQL server.
+ *
+ * An endpoint that is a path is a route of this app. The $fetch of Nitro v2
+ * requests those in process, but ofetch needs a URL, so the request is made
+ * with serverFetch() instead. As with Nitro v2, the headers of the incoming
+ * request are not passed on.
+ */
+function fetchRaw(
+  event: RequestEvent,
+  url: string,
+  options: Parameters<typeof $fetch.raw>[1],
+) {
+  if (!url.startsWith('/') || url.startsWith('//')) {
+    return $fetch.raw(url, options)
+  }
+
+  return createFetch({
+    fetch: (request, init) =>
+      (serverFetch as (...args: unknown[]) => Promise<Response>)(
+        event,
+        String(request),
+        { ...init, forwardHeaders: false },
+      ),
+  }).raw(url, options)
+}
+
 const helpers = createHelpers<RequestEvent>({
   createError,
   isError: isNuxtError,
@@ -88,5 +116,5 @@ export const handlers = createHandlers<RequestEvent>({
   getRequestHeader,
   getClientAbortSignal,
   useRuntimeConfig,
-  fetchRaw: (url, options) => $fetch.raw(url, options),
+  fetchRaw,
 })

@@ -13,7 +13,7 @@ export const handlers = createHandlers<H3Event>({
   getRequestHeader,
   useRuntimeConfig,
   // @ts-expect-error Not yet been fixed in nitro.
-  fetchRaw: (url, options) => $fetch.raw(url, options),
+  fetchRaw: (_event, url, options) => $fetch.raw(url, options),
 })
 
 export const { sendGraphqlRequest } = handlers

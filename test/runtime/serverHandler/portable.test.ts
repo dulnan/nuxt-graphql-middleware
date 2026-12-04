@@ -49,6 +49,7 @@ vi.mock('nuxt/server', async (importOriginal) => {
 
 vi.mock('ofetch', () => {
   return {
+    createFetch: vi.fn(),
     $fetch: {
       raw: (endpoint: string, options: any) => {
         return Promise.resolve({
