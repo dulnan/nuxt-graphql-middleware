@@ -1,4 +1,4 @@
-import { getHeader } from 'h3'
+import { getHeader, setResponseHeader } from 'h3'
 import { defineGraphqlServerOptions } from './../../src/server-options'
 import { createError } from '#imports'
 
@@ -46,12 +46,12 @@ export default defineGraphqlServerOptions<{ __cacheability?: Cacheability }>({
 
   async onServerResponse(event, graphqlResponse) {
     // Set a static header.
-    event.node.res.setHeader('x-nuxt-custom-header', 'A custom header value')
+    setResponseHeader(event, 'x-nuxt-custom-header', 'A custom header value')
 
     // Pass the set-cookie header from the GraphQL server to the client.
     const setCookie = graphqlResponse.headers.get('set-cookie')
     if (setCookie) {
-      event.node.res.setHeader('set-cookie', setCookie)
+      setResponseHeader(event, 'set-cookie', setCookie)
     }
 
     if (!graphqlResponse._data) {
