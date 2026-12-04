@@ -154,6 +154,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "mermaid": "^11.17.2",
     "minisearch": "^7.2.0",
+    "nitro": "3.0.261103-rc",
     "nuxt": "^4.7.0",
     "postcss": "^8.5.32",
     "postcss-cli": "^12.0.0",

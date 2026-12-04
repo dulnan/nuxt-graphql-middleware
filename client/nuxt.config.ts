@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url'
 
 export default defineNuxtConfig({
   ssr: false,
+
+  // nitro is only installed to test the playgrounds with Nitro v3.
+  _nitroMajor: 2,
   modules: ['@nuxt/devtools-ui-kit'],
 
   nitro: {

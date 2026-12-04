@@ -29,6 +29,10 @@ export default defineNuxtConfig({
   graphqlMiddleware,
   ssr: true,
 
+  // The root package.json declares nitro, which Nuxt would pick up, so the
+  // version is set here: NITRO_MAJOR=3 builds with Nitro v3.
+  _nitroMajor: process.env.NITRO_MAJOR === '3' ? 3 : 2,
+
   extends: ['./layers/test-layer'],
 
   imports: {

@@ -57,6 +57,10 @@ export default defineNuxtConfig({
   graphqlMiddleware,
   ssr: true,
 
+  // The root package.json declares nitro, which Nuxt would pick up, so the
+  // version is set here: NITRO_MAJOR=3 builds with Nitro v3.
+  _nitroMajor: process.env.NITRO_MAJOR === '3' ? 3 : 2,
+
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
   },
@@ -81,7 +85,9 @@ query queryFromHook {
   },
 
   typescript: {
-    typeCheck: 'build',
+    // With Nitro v3, h3 resolves to the types of h3 v2, which the module source
+    // is not written for. The types are checked in the Nitro v2 build.
+    typeCheck: process.env.NITRO_MAJOR === '3' ? false : 'build',
     strict: true,
   },
   nitro: {
